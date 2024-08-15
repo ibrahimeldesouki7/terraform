@@ -9,6 +9,7 @@ variable env_prefix {}
 variable my_ip {}
 variable instance_type {}
 variable public_key_location {}
+variable private_key_location {}
 
 resource "aws_vpc" "myapp-vpc" {
     cidr_block = var.vpc_cidr_block
@@ -123,6 +124,39 @@ resource "aws_key_pair" "ssh-key" {
 }
 
 resource "aws_instance" "myapp-server" {
+
+    connection {
+        type = "ssh"
+        host = self.public_ip
+        user = "ec2-user"
+        private_key = file(var.private_key_location)
+    }
+
+    provisioner "file" {
+        source = "entry-script.sh"
+        destination = "/home/ec2-user/entry-script-on-ec2.sh"
+    }
+
+
+    provisioner "remote-exec" {
+        inline = ["chmod +x entry-script-on-ec2.sh"]
+    }
+
+    provisioner "remote-exec" {
+        script = "entry-script-on-ec2.sh"
+    }
+
+#   provisioner "remote-exec" {
+#        scripts = [
+#            "entry-script.sh",
+#            "mkdir new"
+#        ]
+#    }
+
+    provisioner "local-exec" {
+        command = "echo ${self.public_ip} > output.txt"
+    }
+
     ami = data.aws_ami.latest-linux-image.id
     instance_type = var.instance_type
     subnet_id = aws_subnet.myapp-subnet-1.id
@@ -130,7 +164,7 @@ resource "aws_instance" "myapp-server" {
     availability_zone = var.avail_zone
     associate_public_ip_address = true
     key_name = aws_key_pair.ssh-key.key_name
-    user_data = file("entry-script.sh")
+    # user_data = file("entry-script.sh")
     tags = {
         Name = "${var.env_prefix}-server"
     }
