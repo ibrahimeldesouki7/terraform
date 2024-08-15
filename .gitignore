@@ -1,9 +1,12 @@
-#Local .terraform directory
+# Local .terraform directory
 .terraform/*
 
-#tf state files
+# tf state files
 *.tfstate
 *.tfstate.*
 
-#tf variable files, may include sensitive data
+# tf variable files, may include sensitive data
 *.tfvars
+
+# ignore crash logs
+crash.log
