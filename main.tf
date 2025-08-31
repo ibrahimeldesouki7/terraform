@@ -1,5 +1,14 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
+
 provider "aws" {
-    region = "eu-west-3"
+    # region = "eu-central-1"
 }
 
 variable vpc_cidr_block {}
@@ -34,7 +43,7 @@ resource "aws_internet_gateway" "myapp-igw" {
     }
 }
 
-data "aws_vpc" "vpc-rtb" {
+data "aws_vpc" "vpc-rtb" {               # To look up for a VPC that has [ tag Name = <value of aws_vpc.myapp-vpc.tags.Name> ] which is "${var.env_prefix}-vpc"
     tags = {
         Name: aws_vpc.myapp-vpc.tags.Name
     }
@@ -102,7 +111,8 @@ data "aws_ami" "latest-linux-image" {
     owners = ["amazon"]
     filter {
         name = "name"
-        values = ["amzn2-ami-kernel-5.10-hvm-*-x86_64-gp2"]
+        # values = ["amzn2-ami-kernel-5.10-hvm-*-x86_64-gp2"]
+        values = ["al2023-ami-*-kernel-6.1-x86_64"]
     }
 }
 
@@ -139,16 +149,21 @@ resource "aws_instance" "myapp-server" {
 
 
     provisioner "remote-exec" {
-        inline = ["chmod +x entry-script-on-ec2.sh"]
+        inline = [
+            "chmod +x entry-script-on-ec2.sh",
+            "export ENV=dev",
+            "mkdir newdir",
+            "./entry-script-on-ec2.sh"
+            ]
     }
 
-    provisioner "remote-exec" {
-        script = "entry-script-on-ec2.sh"
-    }
+    # provisioner "remote-exec" {
+    #     script = "entry-script-on-ec2.sh"
+    # }
 
 #   provisioner "remote-exec" {
 #        scripts = [
-#            "entry-script.sh",
+#            "./entry-script.sh",
 #            "mkdir new"
 #        ]
 #    }
