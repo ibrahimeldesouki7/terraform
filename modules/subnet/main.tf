@@ -16,6 +16,7 @@ resource "aws_internet_gateway" "myapp-igw" {
 
 resource "aws_default_route_table" "main-rtb" {
     default_route_table_id = var.default_route_table_id
+    # default_route_table_id = aws_vpc.myapp-vpc.main_route_table_id (preffered because aws_vpc resource is up there)
     route {
         cidr_block = "0.0.0.0/0"
         gateway_id = aws_internet_gateway.myapp-igw.id
@@ -24,7 +25,4 @@ resource "aws_default_route_table" "main-rtb" {
         Name: "${var.env_prefix}-main-rtb"
     }
 }
-
-
-
 

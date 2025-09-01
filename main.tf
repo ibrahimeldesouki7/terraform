@@ -1,5 +1,14 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 6.0"
+    }
+  }
+}
+
 provider "aws" {
-    region = "eu-west-3"
+    # region = "eu-west-3"
 }
 
 resource "aws_vpc" "myapp-vpc" {
@@ -26,31 +35,6 @@ module "myapp-server" {
     image_name = var.image_name
     public_key_location = var.public_key_location
     instance_type = var.instance_type
-    avail_zone = var.avail_zone
     subnet_id = module.myapp-subnet.subnet.id
+    avail_zone = var.avail_zone
 }
-
-data "aws_vpc" "vpc-rtb" {
-    tags = {
-        Name: aws_vpc.myapp-vpc.tags.Name
-    }
-}
-
-/*output "vpc_rtb" {
-    value = data.aws_vpc.vpc-rtb.main_route_table_id
-}
-
-or we could use  
-cidr_block        = cidrsubnet(data.aws_vpc.existing-vpc.cidr_block, 4, 1)
-cidrsubnet: This is a (Terraform function) used to calculate a subnet address within a larger CIDR block.
-4: This argument specifies the number of bits to be used for the subnet mask. A value of 4 translates to a /28 subnet mask, leaving 14 addressable hosts within the subnet (2^14 - 2)
-1: This argument defines the offset within the VPC's CIDR block for creating the subnet. A value of 1 indicates the first available subnet address within the larger CIDR block.
-
-output "dev-vpc-id" {
-    value = aws_vpc.myapp-vpc.id
-}
-
-output "dev-subnet-id" {
-    value = aws_subnet.myapp-subnet-1.id
-}
-*/

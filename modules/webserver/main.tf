@@ -29,16 +29,17 @@ data "aws_ami" "latest-linux-image" {
     owners = ["amazon"]
     filter {
         name = "name"
+        # values = ["amzn2-ami-kernel-5.10-hvm-*-x86_64-gp2"]
         values = [var.image_name]
     }
 }
 
 resource "aws_key_pair" "ssh-key" {
-    key_name = "server-key"
+    key_name = "server-key"      # it will remove the last part of the ssh key "Totti@stou1" and replace it with "server-key"
     public_key = file(var.public_key_location)
 }
 
-resource "aws_instance" "myapp-server" {
+resource "aws_instance" "myapp-server-one" {
     ami = data.aws_ami.latest-linux-image.id
     instance_type = var.instance_type
     subnet_id = var.subnet_id
@@ -46,8 +47,8 @@ resource "aws_instance" "myapp-server" {
     availability_zone = var.avail_zone
     associate_public_ip_address = true
     key_name = aws_key_pair.ssh-key.key_name
-    user_data = file("entry-script.sh")
+    user_data = file("entry-script.sh")  # (user_data) is primarily designed to execute commands or scripts on the (remote server) during instance creation. (It doesn't have direct access to your local device)
     tags = {
-        Name = "${var.env_prefix}-server"
+        Name = "${var.env_prefix}-server-one"
     }
 }
