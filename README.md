@@ -1,93 +1,301 @@
-# terraform-learn
+# 🏗️ Terraform Infrastructure as Code (IaC) - AWS Showcase
 
+[![Terraform](https://img.shields.io/badge/Terraform-1.0%2B-844FBA?style=flat-square&logo=terraform&logoColor=white)](https://www.terraform.io/)
+[![AWS](https://img.shields.io/badge/AWS-Cloud_Infrastructure-232F3E?style=flat-square&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/)
+[![AWS EKS](https://img.shields.io/badge/AWS-EKS_%7C_Kubernetes-326CE5?style=flat-square&logo=kubernetes&logoColor=white)](https://aws.amazon.com/eks/)
+[![AWS VPC](https://img.shields.io/badge/AWS-VPC_%7C_Subnets-FF9900?style=flat-square&logo=amazon-aws&logoColor=white)](https://aws.amazon.com/vpc/)
+[![GitLab](https://img.shields.io/badge/GitLab-terraform--learn-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/group14822410/terraform-learn.git)
+[![Branches](https://img.shields.io/badge/Repository_Branches-5_Branches-5B6987?style=flat-square&logo=git&logoColor=white)](https://gitlab.com/group14822410/terraform-learn.git)
 
+A comprehensive, production-grade **Terraform (IaC) repository** for provisioning scalable, secure AWS infrastructure. It spans a progressive 5-stage architecture organized across **5 dedicated Git branches**—from foundational VPC configurations to modular design, remote provisioners, and enterprise Kubernetes (EKS) clusters.
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 📌 Table of Contents
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [Overview & Branch Architecture](#-overview--branch-architecture)
+- [Architecture & Evolution Flow](#-architecture--evolution-flow)
+- [5 Branches & Modules Matrix](#-5-branches--modules-matrix)
+- [Technologies & Tools Used](#-technologies--tools-used)
+- [Project Directory Structure](#-project-directory-structure)
+- [Deep Dive into the 5 Stages](#-deep-dive-into-the-5-stages)
+  - [Stage 1: Foundational VPC & Subnets (`master`)](#stage-1-foundational-vpc--subnets-master)
+  - [Stage 2: Automated EC2 & Cloud-Init (`feature/deploy-to-ec2-default-components`)](#stage-2-automated-ec2--cloud-init-featuredeploy-to-ec2-default-components)
+  - [Stage 3: SSH Connections & Provisioners (`feature/provisioners`)](#stage-3-ssh-connections--provisioners-featureprovisioners)
+  - [Stage 4: Custom Reusable Modules (`feature/modules`)](#stage-4-custom-reusable-modules-featuremodules)
+  - [Stage 5: Production EKS Cluster & VPC (`feature/eks`)](#stage-5-production-eks-cluster--vpc-featureeks)
+- [Execution & Quick Start Guide](#-execution--quick-start-guide)
+- [Security & Best Practices](#-security--best-practices)
+- [License](#-license)
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## 📖 Overview & Branch Architecture
+
+This repository demonstrates the step-by-step evolution of Infrastructure as Code on AWS using **Terraform (HCL)**. The project contains 5 standalone workspaces reflecting the repository's **5 Git branches**:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/group14822410/terraform-learn.git
-git branch -M main
-git push -uf origin main
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │                   TERRAFORM INFRASTRUCTURE EVOLUTION                    │
+ └────────────────────────────────────┬────────────────────────────────────┘
+                                      │
+  1. master / main                    ▼   (Foundations)
+  ├── 01.Demo project ──────────────────> AWS VPC, Subnets, Outputs, cidrsubnet()
+  │
+  2. feature/deploy-to-ec2-default    ▼   (Compute & Networking)
+  ├── 02.ec2-proj ──────────────────────> AWS EC2, IGW, Route Tables, SG, AMI Query
+  │
+  3. feature/provisioners             ▼   (Remote Execution)
+  ├── 03.provisioners ──────────────────> file, remote-exec, local-exec, SSH Auth
+  │
+  4. feature/modules                  ▼   (Modular Architecture)
+  ├── 04.modules Demo ──────────────────> Custom Subnet & Webserver Modules (DRY)
+  │
+  5. feature/eks                      ▼   (Cloud Native Enterprise)
+  └── 05.eks cluster ───────────────────> Production AWS EKS, Public/Private VPC, Addons
 ```
 
-## Integrate with your tools
+- **Remote Git Repository**: [`https://gitlab.com/group14822410/terraform-learn.git`](https://gitlab.com/group14822410/terraform-learn.git)
+- **Total Branches**: `5` (`master`, `feature/deploy-to-ec2-default-components`, `feature/provisioners`, `feature/modules`, `feature/eks`)
 
-- [ ] [Set up project integrations](https://gitlab.com/group14822410/terraform-learn/-/settings/integrations)
+---
 
-## Collaborate with your team
+## 🔄 Architecture & Evolution Flow
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Infrastructure Architecture Exhibit
 
-## Test and Deploy
+```text
++---------------------------------------------------------------------------------------------------------+
+|                                    TERRAFORM AWS ARCHITECTURE FLOW                                      |
++---------------------------------------------------------------------------------------------------------+
+|                                                                                                         |
+|   STAGE 1: BASIC NETWORK        STAGE 2 & 3: EC2 & AUTOMATION         STAGE 4: CUSTOM MODULES           |
+|   +-----------------------+     +-------------------------------+     +-----------------------------+   |
+|   | AWS VPC (10.0.0.0/16) |     | AWS Internet Gateway & SG     |     | Root Module (main.tf)       |   |
+|   | └── Dev Subnet        |     | └── Dynamic AMI (AL2023)      |     | ├── module "myapp-subnet"   |   |
+|   | └── cidrsubnet() Func |     | └── User-Data (Docker Setup)  |     | └── module "myapp-server"   |   |
+|   +-----------------------+     | └── SSH Remote Provisioners   |     +-----------------------------+   |
+|                                 +-------------------------------+                                       |
+|                                                                                                         |
+|   ===================================================================================================   |
+|                                                                                                         |
+|   STAGE 5: PRODUCTION KUBERNETES CLUSTER (EKS)                                                          |
+|   +-------------------------------------------------------------------------------------------------+   |
+|   | AWS VPC Module (6.0.1)                                                                          |   |
+|   | ├── Public Subnets (ELB Tagged) + Single NAT Gateway                                            |   |
+|   | └── Private Subnets (Internal ELB Tagged)                                                       |   |
+|   +-------------------------------------------------------------------------------------------------+   |
+|                                                  |                                                      |
+|                                                  v                                                      |
+|   +-------------------------------------------------------------------------------------------------+   |
+|   | AWS EKS Cluster Module (21.0)                                                                   |   |
+|   | ├── Kubernetes Control Plane 1.30 (Public & Private Endpoint Access)                            |   |
+|   | ├── Self-Managed Node Groups (Auto Scaling Group with t2.small)                                 |   |
+|   | ├── Essential Addons (VPC-CNI, CoreDNS, Kube-Proxy, Pod Identity Agent)                         |   |
+|   | └── Kubernetes Provider Integration & NGINX Ingress Controller Support                          |   |
+|   +-------------------------------------------------------------------------------------------------+   |
+|                                                                                                         |
++---------------------------------------------------------------------------------------------------------+
+```
 
-Use the built-in continuous integration in GitLab.
+```mermaid
+flowchart TD
+    subgraph S1 ["Stage 1: Foundations (master)"]
+        VPC1[Custom VPC] --> SUB1[Dev Subnet & Dynamic CIDR]
+    end
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+    subgraph S2 ["Stage 2 & 3: Compute (feature/*)"]
+        VPC2[VPC + IGW + SG] --> EC2[EC2 Instance]
+        EC2 --> BOOT[entry-script.sh / Provisioners]
+    end
 
-***
+    subgraph S3 ["Stage 4: Modular IaC (feature/modules)"]
+        ROOT[Root Module] --> MOD_NET[Subnet Module]
+        ROOT --> MOD_SRV[Webserver Module]
+    end
 
-# Editing this README
+    subgraph S4 ["Stage 5: Enterprise EKS (feature/eks)"]
+        VPC_MOD[VPC Module\nPublic & Private Subnets + NAT] --> EKS_MOD[EKS Module 21.0\nKubernetes 1.30]
+        EKS_MOD --> NODES[Node Groups]
+        EKS_MOD --> ADDONS[Addons: VPC-CNI, CoreDNS, Kube-Proxy]
+    end
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
+## 🌿 5 Branches & Modules Matrix
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+| # | Branch Name | Folder Directory | Focus & Architecture | Key AWS Resources & Modules |
+|:---|:---|:---|:---|:---|
+| 1 | **`master` / `main`** | `01.Demo project/` | Fundamental VPC, subnets, complex input variables (`list(object)`), and `cidrsubnet()` calculations. | `aws_vpc`, `aws_subnet`, `terraform-dev.tfvars` |
+| 2 | **`feature/deploy-to-ec2-default-components`** | `02.ec2-proj/` | Full VPC networking stack, dynamic AMI querying, key pair management, and cloud-init Docker bootstrapping. | `aws_vpc`, `aws_internet_gateway`, `aws_default_route_table`, `aws_default_security_group`, `aws_key_pair`, `aws_instance`, `data "aws_ami"`, `entry-script.sh` |
+| 3 | **`feature/provisioners`** | `03.provisioners/` | Direct server automation using Terraform SSH connections and provisioner blocks. | `provisioner "file"`, `provisioner "remote-exec"`, `provisioner "local-exec"`, `connection` (SSH) |
+| 4 | **`feature/modules`** | `04.modules Demo/` | Clean code architecture refactoring monolithic IaC into reusable, encapsulated local modules. | `module "myapp-subnet"`, `module "myapp-server"`, `./modules/subnet`, `./modules/webserver` |
+| 5 | **`feature/eks`** | `05.eks cluster/` | Enterprise Kubernetes infrastructure using official AWS EKS and VPC community modules. | `terraform-aws-modules/vpc/aws` (6.0.1), `terraform-aws-modules/eks/aws` (~> 21.0), Kubernetes Provider, `nginx-config.yaml` |
 
-## Name
-Choose a self-explaining name for your project.
+---
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## 🛠️ Technologies & Tools Used
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+| Category | Tool / Technology | Version | Purpose in Project |
+|:---|:---|:---|:---|
+| **IaC Engine** | **HashiCorp Terraform** | `>= 0.12` / `1.0+` | Declarative cloud resource provisioning and lifecycle management |
+| **Cloud Provider** | **AWS Provider** | `~> 6.0` | Official HashiCorp AWS provider for API resource orchestration |
+| **Kubernetes Engine** | **AWS EKS** | `1.30` | Managed Kubernetes cluster control plane and worker node orchestration |
+| **Official VPC Module** | **`terraform-aws-modules/vpc/aws`** | `6.0.1` | Automated multi-AZ VPC, public/private subnets, and NAT Gateways |
+| **Official EKS Module** | **`terraform-aws-modules/eks/aws`** | `~> 21.0` | EKS cluster, node groups, IAM roles, and OIDC pod identity |
+| **Kubernetes Provider** | **`hashicorp/kubernetes`** | Integrated | Direct interaction with Kubernetes cluster resources post-provisioning |
+| **Container Engine** | **Docker** | Engine & Compose | Installed automatically on EC2 instances via user-data cloud-init |
+| **Configuration Scripting** | **Bash / Shell** | Standard | `entry-script.sh` user-data initialization and remote provisioners |
+| **Access & Security** | **OpenSSH & AWS IAM** | Key Pair / IAM | Key-based SSH access, security groups, and EKS IAM authorization |
+| **Version Control** | **Git / GitLab** | Distributed | SCM repository hosting across 5 feature branches |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## 📂 Project Directory Structure
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```plaintext
+11.Terraform/
+├── 01.Demo project/                     # Branch: master
+│   ├── main.tf                          # VPC, Subnet, variables, outputs
+│   └── terraform-dev.tfvars             # Environment variable definitions
+│
+├── 02.ec2-proj/                         # Branch: feature/deploy-to-ec2-default-components
+│   ├── main.tf                          # Full VPC + EC2 instance configuration
+│   ├── entry-script.sh                  # User-data script installing Docker
+│   ├── ssh-key.pub                      # Public key for EC2 key pair
+│   └── terraform.tfvars                 # Project input parameters
+│
+├── 03.provisioners/                     # Branch: feature/provisioners
+│   ├── main.tf                          # SSH connection, file, remote-exec & local-exec
+│   ├── entry-script.sh                  # Bootstrap script copied by file provisioner
+│   └── terraform.tfvars                 # Variables with private key locations
+│
+├── 04.modules Demo/                     # Branch: feature/modules
+│   ├── main.tf                          # Root module calling local subnet & webserver modules
+│   ├── variables.tf / outputs.tf        # Root inputs and outputs
+│   ├── entry-script.sh                  # Bootstrap script for webserver module
+│   ├── terraform.tfvars                 # Variable values
+│   └── modules/                         # Reusable local modules
+│       ├── subnet/                      # Subnet, Route Table & Route Table Association
+│       └── webserver/                   # Security Group, Key Pair, EC2 & Dynamic AMI
+│
+└── 05.eks cluster/                      # Branch: feature/eks
+    ├── vpc.tf                           # AWS VPC module (multi-AZ, NAT GW, ELB tags)
+    ├── eks-cluster.tf                   # AWS EKS module (v21.0, k8s 1.30, addons, node groups)
+    ├── nginx-config.yaml                # Kubernetes workload deployment manifest
+    └── terraform.tfvars                 # VPC & Subnet CIDR block parameters
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 🔍 Deep Dive into the 5 Stages
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Stage 1: Foundational VPC & Subnets (`master`)
+- **Key Concepts**: Providers, variables with complex types (`list(object({cidr_block=string, name=string}))`), resource references, outputs, and the `cidrsubnet()` calculation function.
+- **Location**: `01.Demo project/`
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### Stage 2: Automated EC2 & Cloud-Init (`feature/deploy-to-ec2-default-components`)
+- **Key Concepts**: Complete VPC networking with `aws_internet_gateway`, adopting default route tables (`aws_default_route_table`), and default security groups (`aws_default_security_group`).
+- **Dynamic AMI Querying**:
+  ```hcl
+  data "aws_ami" "latest-linux-image" {
+    most_recent = true
+    owners      = ["amazon"]
+    filter {
+      name   = "name"
+      values = ["al2023-ami-*-kernel-6.1-x86_64"]
+    }
+  }
+  ```
+- **Automated Bootstrapping**: Uses `user_data = file("entry-script.sh")` to install and start Docker automatically on boot.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Stage 3: SSH Connections & Provisioners (`feature/provisioners`)
+- **Key Concepts**:
+  - `connection`: Configures SSH parameters (`host`, `user = "ec2-user"`, `private_key`).
+  - `provisioner "file"`: Transfers `entry-script.sh` from workstation to remote instance.
+  - `provisioner "remote-exec"`: Executes commands inline on the remote EC2 instance.
+  - `provisioner "local-exec"`: Executes commands on the local machine (e.g., saving public IP to `output.txt`).
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Stage 4: Custom Reusable Modules (`feature/modules`)
+- **Key Concepts**: DRY principle (Don't Repeat Yourself), module inputs/outputs, and clean abstraction.
+- **Root `main.tf` Architecture**:
+  ```hcl
+  module "myapp-subnet" {
+    source                 = "./modules/subnet"
+    subnet_cidr_block      = var.subnet_cidr_block
+    avail_zone             = var.avail_zone
+    env_prefix             = var.env_prefix
+    vpc_id                 = aws_vpc.myapp-vpc.id
+    default_route_table_id = aws_vpc.myapp-vpc.default_route_table_id
+  }
 
-## License
-For open source projects, say how it is licensed.
+  module "myapp-server" {
+    source              = "./modules/webserver"
+    vpc_id              = aws_vpc.myapp-vpc.id
+    my_ip               = var.my_ip
+    env_prefix          = var.env_prefix
+    image_name          = var.image_name
+    public_key_location = var.public_key_location
+    instance_type       = var.instance_type
+    subnet_id           = module.myapp-subnet.subnet.id
+    avail_zone          = var.avail_zone
+  }
+  ```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Stage 5: Production EKS Cluster & VPC (`feature/eks`)
+- **Key Concepts**: Cloud-native production topology using official community modules:
+  - **VPC Module (6.0.1)**: Configures public/private subnets across multiple AZs with a single NAT gateway and required Kubernetes ELB tags (`kubernetes.io/role/elb`, `kubernetes.io/role/internal-elb`).
+  - **EKS Module (~> 21.0)**: Deploys Kubernetes `1.30`, self-managed node groups with auto-scaling (`min: 2, max: 3`), and critical EKS addons (`vpc-cni`, `coredns`, `kube-proxy`, `eks-pod-identity-agent`).
+  - **Kubernetes Provider Integration**: Authenticates directly with the newly created cluster endpoint using cluster tokens and CA certificate data.
+
+---
+
+## ⚡ Execution & Quick Start Guide
+
+### Prerequisites
+- **Terraform CLI** installed (`terraform version`)
+- **AWS CLI** configured with appropriate credentials (`aws configure`)
+- **kubectl** (for Stage 5 EKS cluster management)
+
+### Step-by-Step Execution for Any Stage
+
+1. **Navigate to the target workspace folder**:
+   ```bash
+   cd "02.ec2-proj"     # Or "01.Demo project", "03.provisioners", "04.modules Demo", "05.eks cluster"
+   ```
+
+2. **Initialize Terraform & Providers**:
+   ```bash
+   terraform init
+   ```
+
+3. **Review Execution Plan**:
+   ```bash
+   terraform plan
+   ```
+
+4. **Apply Infrastructure Changes**:
+   ```bash
+   terraform apply --auto-approve
+   ```
+
+5. **Destroy Infrastructure when finished**:
+   ```bash
+   terraform destroy --auto-approve
+   ```
+
+---
+
+## 🔒 Security & Best Practices
+
+1. **Granular Security Groups**: SSH port `22` is restricted to specific administrator IP addresses (`var.my_ip`), preventing public SSH exposure.
+2. **Dynamic AMI Lookups**: AMI IDs are never hardcoded; dynamic `data "aws_ami"` filters ensure the latest patched Amazon Linux kernels are deployed.
+3. **Private Subnet Isolation**: In Stage 5 (EKS), worker nodes and internal services are placed in private subnets, routing through a secure NAT Gateway.
+4. **State Management**: State files (`.tfstate`, `.tfstate.backup`) and sensitive credential inputs are excluded from version control via `.gitignore`.
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
